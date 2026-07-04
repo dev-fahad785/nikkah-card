@@ -531,7 +531,7 @@ export default function App() {
   );
 
   useEffect(() => {
-    document.title = "Ahmad & Ayesha - Our Nikkah";
+    document.title = "Fahad & Nimra - Our Nikkah";
     return runInvitationInteractions();
   }, []);
 
