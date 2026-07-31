@@ -34,9 +34,12 @@ function runInvitationInteractions() {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isTouch = window.matchMedia("(hover: none)").matches;
 
-  timeout(() => {
+  document.body.classList.add("loader-locked");
+  on(document.getElementById("openCard"), "click", () => {
     document.getElementById("loader")?.classList.add("hide");
-  }, 2500);
+    document.body.classList.remove("loader-locked");
+    startMusic();
+  });
 
   const scrollbar = document.getElementById("scrollbar");
   const nav = document.getElementById("mainNav");
@@ -498,12 +501,6 @@ function runInvitationInteractions() {
     playing = false;
     setMusicButton(false);
   }
-
-  timeout(startMusic, 600);
-  on(window, "pointerdown", (event) => {
-    if (event.target?.closest?.("#musicToggle")) return;
-    if (!playing) startMusic();
-  }, { once: true, capture: true });
 
   on(musicToggle, "click", () => {
     if (playing) stopMusic();
