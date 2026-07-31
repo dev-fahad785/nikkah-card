@@ -14,6 +14,32 @@ function runInvitationInteractions() {
     venueAddress: "123 Gulberg Boulevard, Gulberg III, Lahore, Punjab, Pakistan",
   };
 
+  function safeDecode(value) {
+    try {
+      return decodeURIComponent(value);
+    } catch {
+      return value;
+    }
+  }
+
+  function toTitleName(raw) {
+    return safeDecode(raw)
+      .trim()
+      .split(/[-_\s]+/)
+      .filter(Boolean)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(" ");
+  }
+
+  function getGuestName() {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get("name") || params.get("guest");
+    if (fromQuery) return toTitleName(fromQuery);
+    const seg = window.location.pathname.replace(/\/+$/, "").split("/").pop() || "";
+    if (!seg || seg === "index" || /\.html?$/i.test(seg)) return null;
+    return toTitleName(seg);
+  }
+
   const cleanups = [];
   const on = (target, event, handler, options) => {
     if (!target) return;
@@ -116,15 +142,28 @@ function runInvitationInteractions() {
     heroNames.innerHTML = `${g.html}<span class="amp cormorant">&amp;</span>${b.html}`;
   }
 
-  const params = new URLSearchParams(window.location.search);
-  const guestName = params.get("name") || params.get("guest");
+  const guestName = getGuestName();
   if (guestName) {
     const bar = document.getElementById("greetingBar");
     if (bar) {
-      bar.textContent = `Dear ${decodeURIComponent(guestName)}, you are cordially invited to our Nikkah Ceremony.`;
+      bar.textContent = `Dear ${guestName}, you are cordially invited to our Nikkah Ceremony.`;
       timeout(() => bar.classList.add("show"), 2700);
       timeout(() => bar.classList.remove("show"), 8200);
     }
+    const loaderGuest = document.getElementById("loaderGuest");
+    if (loaderGuest) {
+      loaderGuest.textContent = `Dear ${guestName}`;
+      loaderGuest.hidden = false;
+    }
+    const heroGuest = document.getElementById("heroGuest");
+    if (heroGuest) {
+      heroGuest.querySelector(".gn").textContent = guestName;
+      heroGuest.hidden = false;
+    }
+    const heroSub = document.querySelector(".hero-sub");
+    if (heroSub) heroSub.textContent = "You are cordially invited to their Nikkah Ceremony";
+    const inviteQuote = document.querySelector(".invite-quote");
+    if (inviteQuote) inviteQuote.innerHTML = `"Dear ${guestName}, we request the honour of your presence as we begin a new chapter in our lives through the sacred bond of Nikkah."`;
   }
 
   const target = new Date(CONFIG.eventDate).getTime();

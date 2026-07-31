@@ -83,6 +83,7 @@
 
   @media (prefers-reduced-motion: reduce){
     .reveal, .reveal-scale, .reveal-l, .reveal-r{ transition:none !important; opacity:1 !important; transform:none !important; }
+    .bismillah, .bismillah-en, .couple-names .char, .amp, .hero-sub, .hero-guest, .info-strip, .countdown-row, .btn-open, .scroll-cue, .loader-mono, .loader-sub, .loader-guest, .loader-line{ opacity:1 !important; transform:none !important; }
     *{ animation:none !important; }
   }
 
@@ -122,6 +123,7 @@
   @keyframes floaty{ 0%,100%{ transform:translateY(0) rotate(0);} 50%{ transform:translateY(-10px) rotate(3deg);} }
   .loader-mono{ font-size:clamp(1.4rem,5vw,2.6rem); letter-spacing:2px; margin:0 0 6px; opacity:0; animation:fadeUp .9s ease .2s forwards; }
   .loader-sub{ font-size:clamp(1.1rem,3vw,1.5rem); color:var(--gold-bright); margin-bottom:14px; opacity:0; animation:fadeUp .9s ease .5s forwards; }
+  .loader-guest{ font-family:'Cormorant Garamond', serif; font-size:clamp(1.7rem,5.5vw,2.5rem); color:var(--gold-bright); letter-spacing:1px; margin:0 0 8px; opacity:0; animation:fadeUp .9s ease .35s forwards; }
   .loader-line{ font-family:'Cormorant Garamond', serif; font-size:1.05rem; opacity:0; max-width:420px; line-height:1.6; animation:fadeUp .9s ease .8s forwards; }
   @keyframes fadeUp{ from{ opacity:0; transform:translateY(14px);} to{ opacity:1; transform:translateY(0);} }
   .loader-bar{ width:180px; height:1px; background:rgba(212,175,55,0.25); margin-top:26px; position:relative; overflow:hidden; }
@@ -253,6 +255,18 @@
   @keyframes charIn{ to{ opacity:1; transform:translateY(0) rotate(0);} }
   .amp{ display:block; color:var(--gold); font-size:.48em; font-style:italic; margin:4px 0; opacity:0; animation:fadeUp .8s ease 1.1s forwards; }
   .hero-sub{ font-size:1.05rem; font-weight:300; color:var(--ink-soft); margin:14px 0 30px; letter-spacing:.5px; opacity:0; animation:fadeUp .8s ease 1.3s forwards; }
+
+  .hero-guest{
+    display:inline-flex; align-items:center; justify-content:center; gap:14px;
+    margin:6px auto 4px; padding:12px 30px; border-radius:999px;
+    font-family:'Cormorant Garamond', serif; font-size:clamp(1.5rem,4.5vw,2.1rem);
+    color:var(--gold); background:linear-gradient(120deg, rgba(212,175,55,.18), rgba(212,175,55,.05));
+    border:1px solid var(--gold-soft); box-shadow:0 12px 34px rgba(15,81,50,.10);
+    opacity:0; animation:fadeUp .8s ease 1.25s forwards;
+  }
+  .hero-guest .hi{ color:var(--ink-soft); font-size:.6em; letter-spacing:3px; text-transform:uppercase; }
+  .hero-guest .gn{ color:var(--emerald); font-weight:600; letter-spacing:.5px; }
+  html[data-theme="dark"] .hero-guest .gn{ color:var(--gold-bright); }
 
   /* key info strip - THE readability element */
   .info-strip{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom:36px; opacity:0; animation:fadeUp .8s ease 1.5s forwards; }
@@ -501,6 +515,7 @@
   </div>
   <p class="loader-mono arabic">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
   <p class="loader-sub cormorant">Bismillahir Rahmanir Rahim</p>
+  <p class="loader-guest cormorant" id="loaderGuest" hidden></p>
   <p class="loader-line">Together with our families, we invite you to celebrate our Nikkah.</p>
   <div class="loader-bar"></div>
   <button id="openCard" class="open-card cormorant magnetic">
@@ -570,6 +585,7 @@
     <p class="bismillah arabic reveal" data-r>بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
     <p class="bismillah-en reveal" data-r>In the name of Allah, the Most Gracious, the Most Merciful</p>
     <h1 class="couple-names" id="heroNames"></h1>
+    <p class="hero-guest" id="heroGuest" hidden><span class="hi">Dear</span><b class="gn"></b></p>
     <p class="hero-sub">Joyfully invite you to their Nikkah Ceremony</p>
 
     <div class="info-strip">
@@ -993,13 +1009,42 @@
   })();
 
   /* ============ PERSONALIZED GREETING ============ */
-  const params = new URLSearchParams(window.location.search);
-  const guestName = params.get("name") || params.get("guest");
+  function safeDecode(value){
+    try{ return decodeURIComponent(value); }catch(e){ return value; }
+  }
+  function toTitleName(raw){
+    return safeDecode(raw).trim().split(/[-_\s]+/).filter(Boolean)
+      .map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  }
+  function getGuestName(){
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get("name") || params.get("guest");
+    if(fromQuery) return toTitleName(fromQuery);
+    const seg = window.location.pathname.replace(/\/+$/, "").split("/").pop() || "";
+    if(!seg || seg === "index" || /\.html?$/i.test(seg)) return null;
+    return toTitleName(seg);
+  }
+  const guestName = getGuestName();
   if(guestName){
     const bar = document.getElementById("greetingBar");
-    bar.textContent = `Dear ${decodeURIComponent(guestName)}, you are cordially invited to our Nikkah Ceremony.`;
+    bar.textContent = `Dear ${guestName}, you are cordially invited to our Nikkah Ceremony.`;
     setTimeout(()=> bar.classList.add("show"), 2700);
     setTimeout(()=> bar.classList.remove("show"), 8200);
+
+    const loaderGuest = document.getElementById("loaderGuest");
+    if(loaderGuest){
+      loaderGuest.textContent = `Dear ${guestName}`;
+      loaderGuest.hidden = false;
+    }
+    const heroGuest = document.getElementById("heroGuest");
+    if(heroGuest){
+      heroGuest.querySelector(".gn").textContent = guestName;
+      heroGuest.hidden = false;
+    }
+    const heroSub = document.querySelector(".hero-sub");
+    if(heroSub) heroSub.textContent = "You are cordially invited to their Nikkah Ceremony";
+    const inviteQuote = document.querySelector(".invite-quote");
+    if(inviteQuote) inviteQuote.innerHTML = `"Dear ${guestName}, we request the honour of your presence as we begin a new chapter in our lives through the sacred bond of Nikkah."`;
   }
 
   /* ============ COUNTDOWN ============ */
