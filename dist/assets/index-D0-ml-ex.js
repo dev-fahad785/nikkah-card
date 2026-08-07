@@ -832,7 +832,7 @@ Error generating stack: `+n.message+`
         <div class="ev-icon-wrap"><svg class="ev-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20h16M6 20V10l6-6 6 6v10M9 20v-6h6v6"/></svg></div>
         <h3 class="ev-title">Dinner</h3>
         <p class="ev-value">Sat, 08 Aug 2026</p>
-        <p class="ev-value">Dinner at Marry Banquet</p>
+        {/* <p class="ev-value">Dinner at Marry Banquet</p> */}
         <p class="ev-line">Marry Banquet, Lodhran</p>
       </div> -->
       <!-- <div class="ev-card reveal" data-r>
