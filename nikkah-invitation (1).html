@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="loader-locked">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -111,7 +111,7 @@
     color:var(--champagne); text-align:center; padding:24px; overflow:hidden;
   }
   #loader.hide{ opacity:0; visibility:hidden; pointer-events:none; }
-  body.loader-locked{ overflow:hidden; }
+  html.loader-locked, body.loader-locked{ overflow:hidden !important; }
   .open-card{ position:relative; display:inline-flex; align-items:center; gap:10px; margin-top:26px; background:transparent; color:var(--gold-bright); border:1px solid var(--gold-soft); padding:15px 40px; border-radius:999px; font-size:.92rem; letter-spacing:3px; text-transform:uppercase; cursor:pointer; transition:background .4s ease, color .4s ease, box-shadow .4s ease, transform .25s ease; }
   .open-card:hover{ background:var(--gold-bright); color:var(--emerald); box-shadow:0 0 34px rgba(212,175,55,0.35); }
   .open-card::after{ content:""; position:absolute; inset:-2px; border-radius:999px; border:1px solid var(--gold-soft); animation:pulse 2.4s ease-in-out infinite; }
@@ -577,7 +577,7 @@
   }
 </style>
 </head>
-<body>
+<body class="loader-locked">
 
 <div id="scrollbar"></div>
 <div id="cursorGlow"></div>
@@ -1017,11 +1017,16 @@
   }
 
   /* ============ LOADER ============ */
+  function setScrollLock(on){
+    document.documentElement.classList.toggle("loader-locked", on);
+    document.body.classList.toggle("loader-locked", on);
+  }
   window.addEventListener("load", () => {
-    document.body.classList.add("loader-locked");
+    setScrollLock(true);
     document.getElementById("openCard").addEventListener("click", () => {
       document.getElementById("loader").classList.add("hide");
-      document.body.classList.remove("loader-locked");
+      setScrollLock(false);
+      window.scrollTo({ top: 0, behavior: "instant" });
       startMusic();
     });
   });

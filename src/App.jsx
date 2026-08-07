@@ -76,10 +76,15 @@ function runInvitationInteractions() {
     }
   }
 
-  document.body.classList.add("loader-locked");
+  const setScrollLock = (on) => {
+    document.documentElement.classList.toggle("loader-locked", on);
+    document.body.classList.toggle("loader-locked", on);
+  };
+  setScrollLock(true);
   on(document.getElementById("openCard"), "click", () => {
     document.getElementById("loader")?.classList.add("hide");
-    document.body.classList.remove("loader-locked");
+    setScrollLock(false);
+    window.scrollTo({ top: 0, behavior: "instant" });
     startMusic();
   });
 
