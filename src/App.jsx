@@ -9,9 +9,9 @@ function runInvitationInteractions() {
   const CONFIG = {
     groom: "Fahad Gul",
     bride: "Nimra Dewan",
-    eventDate: "2027-01-15T17:00:00",
-    venueName: "Emerald Gardens Banquet Hall",
-    venueAddress: "123 Gulberg Boulevard, Gulberg III, Lahore, Punjab, Pakistan",
+    eventDate: "2026-08-08T19:00:00",
+    venueName: "Marry Banquet, Lodhran",
+    venueAddress: "Marry Banquet, Lodhran, Punjab, Pakistan",
   };
 
   function safeDecode(value) {
@@ -59,6 +59,22 @@ function runInvitationInteractions() {
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isTouch = window.matchMedia("(hover: none)").matches;
+
+  let playing = false;
+  const audio = new Audio("/audio.mp3");
+  audio.loop = true;
+  audio.preload = "auto";
+
+  async function startMusic() {
+    try {
+      await audio.play();
+      playing = true;
+      return true;
+    } catch {
+      playing = false;
+      return false;
+    }
+  }
 
   document.body.classList.add("loader-locked");
   on(document.getElementById("openCard"), "click", () => {
@@ -146,7 +162,7 @@ function runInvitationInteractions() {
   if (guestName) {
     const bar = document.getElementById("greetingBar");
     if (bar) {
-      bar.textContent = `Dear ${guestName}, you are cordially invited to our Nikkah Ceremony.`;
+      bar.textContent = `Dear ${guestName}, you are cordially invited to the Nikkah ceremony of ${CONFIG.groom} & ${CONFIG.bride}.`;
       timeout(() => bar.classList.add("show"), 2700);
       timeout(() => bar.classList.remove("show"), 8200);
     }
@@ -157,13 +173,14 @@ function runInvitationInteractions() {
     }
     const heroGuest = document.getElementById("heroGuest");
     if (heroGuest) {
-      heroGuest.querySelector(".gn").textContent = guestName;
+      const gn = heroGuest.querySelector(".gn");
+      if (gn) gn.textContent = guestName;
       heroGuest.hidden = false;
     }
     const heroSub = document.querySelector(".hero-sub");
-    if (heroSub) heroSub.textContent = "You are cordially invited to their Nikkah Ceremony";
+    if (heroSub) heroSub.textContent = "you are cordially invited to the Nikkah ceremony of";
     const inviteQuote = document.querySelector(".invite-quote");
-    if (inviteQuote) inviteQuote.innerHTML = `"Dear ${guestName}, we request the honour of your presence as we begin a new chapter in our lives through the sacred bond of Nikkah."`;
+    if (inviteQuote) inviteQuote.innerHTML = `"Dear ${guestName}, you are cordially invited to the Nikkah ceremony of ${CONFIG.groom} & ${CONFIG.bride}."`;
   }
 
   const target = new Date(CONFIG.eventDate).getTime();
@@ -479,8 +496,8 @@ function runInvitationInteractions() {
       "VERSION:2.0",
       "BEGIN:VEVENT",
       `SUMMARY:${CONFIG.groom} & ${CONFIG.bride} - Nikkah Ceremony`,
-      "DTSTART:20270115T170000",
-      "DTEND:20270115T230000",
+      "DTSTART:20260808T190000",
+      "DTEND:20260808T230000",
       `LOCATION:${CONFIG.venueAddress}`,
       "DESCRIPTION:Together with our families, we invite you to celebrate our Nikkah.",
       "END:VEVENT",
@@ -495,61 +512,7 @@ function runInvitationInteractions() {
     URL.revokeObjectURL(url);
   });
 
-  on(document.getElementById("shareBtn"), "click", async () => {
-    const shareData = {
-      title: `${CONFIG.groom} & ${CONFIG.bride}'s Nikkah`,
-      text: "Together with our families, we invite you to celebrate our Nikkah.",
-      url: window.location.href,
-    };
-    try {
-      if (navigator.share) await navigator.share(shareData);
-      else {
-        await navigator.clipboard.writeText(shareData.url);
-        alert("Invitation link copied to clipboard!");
-      }
-    } catch {
-      /* user cancelled share */
-    }
-  });
 
-  let playing = false;
-  const musicToggle = document.getElementById("musicToggle");
-  const audio = new Audio("/audio.mp3");
-  audio.loop = true;
-  audio.preload = "auto";
-
-  function setMusicButton(active) {
-    if (musicToggle) musicToggle.style.opacity = active ? "1" : ".7";
-  }
-
-  async function startMusic() {
-    try {
-      await audio.play();
-      playing = true;
-      setMusicButton(true);
-      return true;
-    } catch {
-      playing = false;
-      setMusicButton(false);
-      return false;
-    }
-  }
-
-  function stopMusic() {
-    audio.pause();
-    playing = false;
-    setMusicButton(false);
-  }
-
-  on(musicToggle, "click", () => {
-    if (playing) stopMusic();
-    else startMusic();
-  });
-
-  on(document.getElementById("themeToggle"), "click", () => {
-    const html = document.documentElement;
-    html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
-  });
 
   return () => {
     cleanups.reverse().forEach((cleanup) => cleanup());
