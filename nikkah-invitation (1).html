@@ -42,7 +42,7 @@
   *{box-sizing:border-box;}
   html, body{
     max-width:100% !important;
-    overflow-x:hidden !important;
+    overflow-x:clip !important;
   }
   html{scroll-behavior:smooth; scroll-padding-top:80px;}
   body{
@@ -223,8 +223,8 @@
 
   /* ============ hero ============ */
   .hero{
-    position:relative; min-height:100svh; display:flex; align-items:center; justify-content:center;
-    overflow:hidden; padding:calc(var(--nav-h) + 60px) 20px 60px;
+    position:relative; min-height:100svh; display:flex; align-items:flex-start; justify-content:center;
+    overflow:hidden; padding:calc(var(--nav-h) + 24px) 20px 60px;
     background: var(--ivory);
   }
   .hero-blob{
@@ -500,9 +500,9 @@
 
   /* ============ Mobile Responsiveness (Targeted for 438x865 and all mobile screens) ============ */
   @media (max-width: 600px) {
-    section { padding: 50px 16px; overflow-x: hidden; }
-    .hero { padding: calc(var(--nav-h) + 16px) 14px 36px; min-height: 100svh; overflow-x: hidden; }
-    .hero-inner { width: 100%; max-width: 100%; overflow-x: hidden; }
+    section { padding: 50px 16px; overflow-x: clip; }
+    .hero { padding: calc(var(--nav-h) + 16px) 14px 36px; min-height: 100svh; overflow-x: clip; }
+    .hero-inner { width: 100%; max-width: 100%; overflow-x: clip; }
     .bismillah { font-size: clamp(1.4rem, 5vw, 2.2rem); margin-bottom: 4px; }
     .bismillah-en { font-size: 0.7rem; letter-spacing: 2px; margin-bottom: 16px; }
     .couple-names { font-size: clamp(1.9rem, 7vw, 3.2rem); margin-bottom: 4px; word-wrap: break-word; overflow-wrap: break-word; }
@@ -558,7 +558,7 @@
     .mb-item svg { width: 16px; height: 16px; }
     .mb-item b { font-size: 0.7rem; line-height: 1.2; word-break: break-word; }
 
-    footer { padding: 40px 16px 20px; overflow-x: hidden; }
+    footer { padding: 40px 16px 20px; overflow-x: clip; }
     .footer-mono { font-size: 1.45rem; }
     .footer-thanks { font-size: 0.88rem; }
     .footer-meta { font-size: 0.78rem; word-break: break-word; }
